@@ -31,8 +31,7 @@ function isGetterSetter(
   value: any | mukProp.GetterSetter,
 ): value is mukProp.GetterSetter {
   return (
-    !!value &&
-    (Object.hasOwn(value, 'get') || Object.hasOwn(value, 'set'))
+    !!value && (Object.hasOwn(value, 'get') || Object.hasOwn(value, 'set'))
   );
 }
 
