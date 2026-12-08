@@ -32,8 +32,7 @@ function isGetterSetter(
 ): value is mukProp.GetterSetter {
   return (
     !!value &&
-    (Object.prototype.hasOwnProperty.call(value, 'get') ||
-      Object.prototype.hasOwnProperty.call(value, 'set'))
+    (Object.hasOwn(value, 'get') || Object.hasOwn(value, 'set'))
   );
 }
 
@@ -45,7 +44,7 @@ let mukProp = ((
   key: string,
   value?: any | mukProp.GetterSetter,
 ) => {
-  const hasOwnProperty = Object.prototype.hasOwnProperty.call(obj, key);
+  const hasOwnProperty = Object.hasOwn(obj, key);
 
   // Add to list of mocks.
   let objMocks = allMocks.get(obj);
