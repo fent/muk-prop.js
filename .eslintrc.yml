@@ -17,7 +17,6 @@ rules:
   no-compare-neg-zero: error
   no-template-curly-in-string: error
   no-unsafe-negation: error
-  valid-jsdoc: off
   accessor-pairs: warn
   array-callback-return: error
   complexity:
