@@ -4,13 +4,9 @@
 namespace mukProp {
   export type Target = Record<string, any>;
 
-  export interface GetterSetter {
-    get?: () => any;
-    set?: (value: any) => void;
-  }
-
   export interface mukPropFunc {
-    (obj: Target, key: string, value?: any | mukProp.GetterSetter): void;
+    (obj: Target, key: string, value?: any): void;
+    property(obj: Target, key: string, descriptor: PropertyDescriptor): void;
     restore(): void;
     isMocked(obj: Target, key: string): boolean;
     mukProp: mukProp.mukPropFunc;
@@ -27,21 +23,10 @@ interface Mock {
 // has been previously mocked, and to restore mocks.
 const allMocks = new Map<mukProp.Target, Map<string, Mock>>();
 
-function isGetterSetter(
-  value: any | mukProp.GetterSetter,
-): value is mukProp.GetterSetter {
-  return (
-    !!value && (Object.hasOwn(value, 'get') || Object.hasOwn(value, 'set'))
-  );
-}
-
-/**
- * Mocks a value of an object.
- */
-let mukProp = ((
+const defineMock = (
   obj: mukProp.Target,
   key: string,
-  value?: any | mukProp.GetterSetter,
+  descriptor: PropertyDescriptor,
 ) => {
   const hasOwnProperty = Object.hasOwn(obj, key);
 
@@ -64,23 +49,30 @@ let mukProp = ((
     delete obj[key];
   }
 
-  const mockDescriptor: PropertyDescriptor = {
+  Object.defineProperty(obj, key, {
     configurable: true,
     enumerable: true,
-  };
+    ...descriptor,
+  });
+};
 
-  if (value && isGetterSetter(value)) {
-    // Default to undefined
-    mockDescriptor.get = value.get;
-    mockDescriptor.set = value.set;
-  } else {
-    // Without getter/setter mode
-    mockDescriptor.value = value;
-    mockDescriptor.writable = true;
-  }
-
-  Object.defineProperty(obj, key, mockDescriptor);
+/**
+ * Mocks a value of an object.
+ */
+let mukProp = ((obj: mukProp.Target, key: string, value?: any) => {
+  defineMock(obj, key, { value, writable: true });
 }) as mukProp.mukPropFunc;
+
+/**
+ * Mocks a property descriptor (e.g. getter/setter) of an object.
+ */
+mukProp.property = (
+  obj: mukProp.Target,
+  key: string,
+  descriptor: PropertyDescriptor,
+) => {
+  defineMock(obj, key, descriptor);
+};
 
 /**
  * Restore all mocks
@@ -112,6 +104,7 @@ mukProp.default = mukProp;
 module.exports = mukProp;
 module.exports.default = mukProp;
 module.exports.mukProp = mukProp;
+module.exports.property = mukProp.property;
 module.exports.restore = mukProp.restore;
 module.exports.isMocked = mukProp.isMocked;
 

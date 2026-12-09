@@ -187,6 +187,13 @@ describe('Mock property', () => {
     assert(localConfig.testKey.has('setValue'));
     assert.equal(localConfig.testKey.size, 1, 'testKey is mockValue');
   });
+
+  it('Should mock object with get/set properties as plain value', () => {
+    const obj: any = { a: 1 };
+    muk(obj, 'a', { get: () => 2 });
+    assert.equal(typeof obj.a.get, 'function');
+    assert.equal(obj.a.get(), 2);
+  });
 });
 
 describe('Mock getter', () => {
@@ -236,14 +243,14 @@ describe('Mock value with getter', () => {
   afterEach(muk.restore);
 
   it('Value are new getter after mocked', () => {
-    muk(obj, 'a', {
+    muk.property(obj, 'a', {
       get: () => 2,
     });
     assert.equal(obj.a, 2, 'property a of obj is 2 with getter');
   });
 
   it('Should throw error when getter', () => {
-    muk(obj, 'a', {
+    muk.property(obj, 'a', {
       get: () => {
         throw Error('oh no');
       },
@@ -258,7 +265,7 @@ describe('Mock value with getter', () => {
   });
 
   it('Should have original getter after muk.restore()', () => {
-    muk(obj, 'a', {
+    muk.property(obj, 'a', {
       get: () => 2,
     });
 
@@ -282,7 +289,7 @@ describe('Mock value with setter', () => {
   afterEach(muk.restore);
 
   it('Value are new setter after mocked', () => {
-    muk(obj, 'a', {
+    muk.property(obj, 'a', {
       set: (value: number) => (obj._a = value + 1),
       get: () => obj._a,
     });
@@ -291,7 +298,7 @@ describe('Mock value with setter', () => {
   });
 
   it('Should throw error when setter', () => {
-    muk(obj, 'a', {
+    muk.property(obj, 'a', {
       set: () => {
         throw Error('oh no');
       },
@@ -305,7 +312,7 @@ describe('Mock value with setter', () => {
   });
 
   it('Should have original setter after muk.restore()', () => {
-    muk(obj, 'a', {
+    muk.property(obj, 'a', {
       set: (value: number) => (obj._a = value + 1),
     });
 

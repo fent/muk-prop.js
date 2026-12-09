@@ -25,8 +25,8 @@ Object property mocking with getter/setter.
 const muk = require('muk-prop');
 
 const obj = { _a: 1 };
-muk(obj, 'a', {
-  get: (val) => obj._a,
+muk.property(obj, 'a', {
+  get: () => obj._a,
   set: (val) => (obj._a = val * 2),
 });
 
