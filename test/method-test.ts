@@ -1,5 +1,5 @@
 import muk from '../src';
-import assert from 'assert';
+import assert from 'node:assert/strict';
 import fs from 'fs';
 
 describe('Mock methods', () => {

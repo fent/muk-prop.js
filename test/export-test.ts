@@ -1,4 +1,4 @@
-import assert from 'node:assert';
+import assert from 'node:assert/strict';
 import mukProp, { mukProp as namedMukProp, property } from '..';
 
 describe('Exports', () => {
